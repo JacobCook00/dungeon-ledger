@@ -192,8 +192,10 @@
   const field = n => { const el = $('#sheet [name="' + n + '"]'); return el ? (el.type === 'checkbox' ? el.checked : el.value.trim()) : ''; };
 
   function render() {
+    if (!['dice', 'session', 'chars'].includes(S.tab)) S.tab = 'dice';
     document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.id === S.tab));
-    $('#view').innerHTML = ({ dice: viewDice, session: viewSession, chars: viewChars })[S.tab]();
+    $('#view').innerHTML = ({ dice: viewDice, session: viewSession, chars: viewChars })[S.tab]() +
+      '<p class="hub"><a href="https://cooked.media">Made by Cooked Media</a></p>';
     const s = active();
     $('#cmdbar').hidden = !(S.tab === 'session' && s);
     $('#status').textContent = s ? 'Round ' + s.round : '';

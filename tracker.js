@@ -116,10 +116,13 @@
     if (cmd.target && !c) return cmd.target.name + ' is no longer in the encounter';
     switch (cmd.type) {
       case 'damage':
+        // No HP entered: log the hit, but there is nothing to count down.
+        if (!c.maxHp) return c.name + ' takes ' + cmd.amount + (cmd.dtype ? ' ' + cmd.dtype : '') + ' damage (HP not tracked)';
         c.hp = Math.max(0, c.hp - cmd.amount);
         return c.name + ' takes ' + cmd.amount + (cmd.dtype ? ' ' + cmd.dtype : '') + ' damage (' + c.hp + '/' + c.maxHp + ')' + (c.hp === 0 ? ' — down!' : '');
       case 'heal':
-        c.hp = c.maxHp ? Math.min(c.maxHp, c.hp + cmd.amount) : c.hp + cmd.amount;
+        if (!c.maxHp) return c.name + ' heals ' + cmd.amount + ' (HP not tracked)';
+        c.hp = Math.min(c.maxHp, c.hp + cmd.amount);
         return c.name + ' heals ' + cmd.amount + ' (' + c.hp + '/' + c.maxHp + ')';
       case 'applyCondition':
         c.conditions = c.conditions.filter(k => k.name !== cmd.condition);
@@ -152,7 +155,8 @@
         return cmd.name + ' joins (init ' + ini + (cmd.initiative == null ? ', rolled' : '') + ')';
       }
       case 'removeCombatant':
-        if (s.activeId === c.id) s.activeId = null;
+        // If it was this one's turn, point at whoever went before, so "next turn" carries on down the order.
+        if (s.activeId === c.id) { const o = order(s), i = o.findIndex(x => x.id === c.id); s.activeId = i > 0 ? o[i - 1].id : null; }
         s.combatants = s.combatants.filter(x => x.id !== c.id);
         return c.name + ' removed';
       case 'inventoryChange': {
