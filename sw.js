@@ -1,5 +1,5 @@
 /* Offline support: network-first, falling back to the cached app shell. */
-const CACHE = 'dungeon-ledger-v2';
+const CACHE = 'dungeon-ledger-v3';
 const SHELL = ['./', 'index.html', 'style.css', 'dice.js', 'tracker.js', 'app.js', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
